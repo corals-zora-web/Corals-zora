@@ -1,0 +1,124 @@
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{font-family:sans-serif;background:#0a1628;color:#fff;text-align:center;padding:20px}
+input,select,button{width:90%;padding:14px;margin:8px;border-radius:12px;border:none;font-size:16px}
+button{background:#ff6f61;color:#fff;font-weight:bold}
+.lang button{width:22%;background:#1e293b;font-size:13px;padding:10px 2px}
+.card{background:#1e293b;border-radius:14px;padding:14px;margin:12px 0;text-align:left}
+.card button{width:48%;font-size:14px;padding:11px 2px}
+.card .start{width:98%;background:#4ade80;color:#0b1220}
+small{color:#ff6f61}.days{display:none;flex-wrap:wrap;justify-content:center;gap:6px}
+.days label{background:#1e293b;padding:10px;border-radius:10px}.days input{width:auto}
+.row{display:flex;justify-content:center}.row label{width:42%}.row input{width:85%;text-align:center}
+.week{display:flex;flex-wrap:wrap;gap:8px;background:#0a1628;padding:12px;border-radius:10px;margin:10px 0}
+.week label{text-align:center;font-size:13px}.week input{display:block;width:34px;height:34px;accent-color:#ff6f61}
+.result{color:#4ade80;font-weight:bold}.timer{font-size:28px;color:#4ade80;font-weight:bold;text-align:center}
+</style>
+<div class="lang"><button onclick="setLang('fr')">Français</button><button onclick="setLang('ar')">العربية</button><button onclick="setLang('en')">English</button><button onclick="setLang('de')">Deutsch</button></div>
+<img src="https://i.postimg.cc/DZhVBqfP/IMG-20261225-WA2947.jpg" style="width:270px;max-width:85%">
+<p id="q"></p><input id="goal">
+<select id="freq" onchange="td()"><option value="daily"></option><option value="days"></option><option value="weekly"></option><option value="monthly"></option></select>
+<div class="days" id="days"></div><p id="timeL"></p><input type="time" id="time" value="19:00">
+<p id="leadL"></p><select id="lead"><option value="0">0 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">1 h</option><option value="120">2 h</option><option value="1440">24 h</option></select>
+<p id="durL"></p><div class="row"><label>H<input type="number" id="hours" min="0" value="0"></label><label>Min<input type="number" id="minutes" min="0" max="59" value="10"></label></div>
+<button id="add" onclick="addGoal()"></button><div id="list"></div>:
+<script>
+const T={
+fr:["Quel est ton objectif ?","Exemple : apprendre l'anglais","Ajouter l'objectif","Enregistrer les changements","Modifier","Chaque jour","Je choisis les jours","Chaque semaine","Chaque mois","Rappel à","À quelle heure ?","Me rappeler avant ?","Durée de la séance ?","Commencer la séance","Séance terminée ! Bravo","Séance du jour","Supprimer","Écris ton objectif","Choisis un jour","Au moins 1 minute","Cette semaine","Ce mois","ltr",["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"]],
+ar:["شنو هو الهدف ديالك؟","مثال: نتعلم الإنجليزية","زيد الهدف","سجل التبديلات","بدل","كل نهار","نختار الأيام براسي","كل أسبوع","كل شهر","التذكير مع","معاش الهدف؟","شحال قبل نذكرك؟","شحال غادي تدوم الحصة؟","بدا الحصة","سالات الحصة! برافو","حصة اليوم","حذف","كتب الهدف بعدا","اختار نهار واحد","على الأقل دقيقة","هاد الأسبوع","هاد الشهر","rtl",["الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت","الأحد"]],
+en:["What is your goal?","Example: learn English","Add goal","Save changes","Edit","Every day","I choose the days","Every week","Every month","Reminder at","At what time?","Remind me before?","Session duration?","Start the session","Session finished!","Tozzzzday's session","Delete","Write your goal","Choose a day","At least 1 minute","This week","This month","ltr",["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]],
+de:["Was ist dein Ziel?","Beispiel: Englisch lernen","Ziel hinzufügen","Änderungen speichern","Ändern","Jeden Tag","Ich wähle die Tage","Jede Woche","Jeden Monat","Erinnerung um","Um wie viel Uhr?","Vorher erinnern?","Dauer der Sitzung?","Sitzung starten","Sitzung beendet!","Sitzung heute","Löschen","Schreib dein Ziel","Wähle einen Tag","Mindestens 1 Minute","Diese Woche","Diesen Monat","ltr",["Mo","Di","Mi","Do","Fr","Sa","So"]]};
+let lang=localStorage.lang||'fr',goals=JSON.parse(localStorage.goals||'[]'),edit=-1,timers={};
+const $=id=>document.getElementById(id);
+function save(){localStorage.goals=JSON.stringify(goals)}
+function setLang(l){lang=l;localStorage.lang=l;render()}
+function td(){$('days').style.display=$('freq').value=='days'?'flex':'none'}
+function monday(d){d=new Date(d);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
+function key(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+</script>
+<script>
+function ft(g){let t=T[lang];return g.freq=='days'?g.days.map(d=>t[23][d]).join('، '):t[5+['daily','days','weekly','monthly'].indexOf(g.freq)]}
+function rem(g){let[h,m]=g.time.split(':').map(Number);let d=new Date();d.setHours(h,m-g.lead,0,0);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function dur(g){return (g.hours?g.hours+'h ':'')+(g.minutes?g.minutes+'min':'')}
+function render(){let t=T[lang];document.body.dir=t[22];
+$('q').textContent=t[0];$('goal').placeholder=t[1];$('add').textContent=edit>=0?t[3]:t[2];
+[...$('freq').options].forEach((o,i)=>o.textContent=t[5+i]);
+$('timeL').textContent=t[10];$('leadL').textContent=t[11];$('durL').textContent=t[12];
+let checked=[...document.querySelectorAll('.day:checked')].map(x=>x.value);
+$('days').innerHTML=t[23].map((d,i)=>'<label><input type="checkbox" class="day" value="'+i+'"'+(checked.includes(''+i)?' checked':'')+'> '+d+'</label>').join('');
+td();
+$('list').innerHTML=goals.map((g,i)=>{
+let mon=monday(new Date()),cells='';
+for(let k=0;k<7;k++){let d=new Date(mon);d.setDate(mon.getDate()+k);let kk=key(d);
+cells+='<label>'+t[23][k]+'<input type="checkbox" '+(g.done&&g.done[kk]?'checked':'')+' onchange="toggle('+i+',\''+kk+'\',this.checked)"></label>'}
+let count=Object.keys(g.done||{}).filter(kk=>{let d=new Date(kk);return d>=mon&&d<new Date(mon.getTime()+7*864e5)}).length;
+let target=g.freq=='daily'?7:g.freq=='days'?g.days.length:1;
+return '<div class="card"><b>'+g.name+'</b><br><small>'+ft(g)+' • '+g.time+' • '+dur(g)+'</small><br><small>'+t[9]+' '+rem(g)+'</small><div class="week">'+cells+'</div><p class="result">'+t[20]+': '+count+'/'+target+'</p><div class="timer" id="timer'+i+'"></div><button class="start" onclick="start('+i+')">'+t[13]+'</button><button onclick="resetT('+i+')">↺ Recommencer</button><button onclick="editGoal('+i+')">'+t[4]+'</button><button onclick="del('+i+')">'+t[16]+'</button></div>'}).join('')}
+</script>
+<script>
+function addGoal(){let t=T[lang],name=$('goal').value.trim();
+if(!name)return alert(t[17]);
+let days=[...document.querySelectorAll('.day:checked')].map(x=>+x.value);
+if($('freq').value=='days'&&!days.length)return alert(t[18]);
+let hours=+$('hours').value||0,minutes=+$('minutes').value||0;
+if(hours*60+minutes<1)return alert(t[19]);
+let g={name,freq:$('freq').value,days,time:$('time').value,lead:+$('lead').value,hours,minutes,done:edit>=0?goals[edit].done||{}:{}};
+if(edit>=0){goals[edit]=g;edit=-1}else goals.push(g);
+save();$('goal').value='';render()}
+function resetT(i){if(confirm('Recommencer ?')){goals[i].done={};save();render()}}function editGoal(i){let g=goals[i];edit=i;$('goal').value=g.name;$('freq').value=g.freq;
+$('time').value=g.time;$('lead').value=g.lead;$('hours').value=g.hours;$('minutes').value=g.minutes;
+render();document.querySelectorAll('.day').forEach(x=>x.checked=g.days.includes(+x.value));td();window.scrollTo(0,0)}
+function del(i){goals.splice(i,1);save();render()}
+function toggle(i,kk,v){goals[i].done=goals[i].done||{};if(v)goals[i].done[kk]=1;else delete goals[i].done[kk];save();render()}
+var left={};
+function beep(){try{var a=new AudioContext(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=880;o.start();o.stop(a.currentTime+1.5)}catch(e){}}
+function start(i){var el=$('timer'+i),b=el?el.parentElement.querySelector('button'):null;
+if(timers[i]){clearInterval(timers[i]);timers[i]=null;if(b)b.textContent='▶ Reprendre';return}
+var s=left[i]!=null?left[i]:(goals[i].hours*60+goals[i].minutes)*60;
+function tick(){var e=$('timer'+i);if(!e)return;e.textContent=String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');left[i]=s;if(s<=0){clearInterval(timers[i]);timers[i]=null;left[i]=null;beep();alert('⏰ Terminé !');return}s--}
+tick();timers[i]=setInterval(tick,1000);if(b)b.textContent='⏸ Pause'}
+render();
+</script>
+<script>
+T.ar=["ما هو هدفك؟","مثال: تعلم الإنجليزية","إضافة الهدف","حفظ التغييرات","تعديل","كل يوم","أختار الأيام بنفسي","كل أسبوع","كل شهر","التذكير في","في أي وقت؟","ذكّرني قبل كم؟","كم تستغرق الجلسة؟","بدء الجلسة","انتهت الجلسة! أحسنت","جلسة اليوم","حذف","اكتب هدفك أولا","اختر يوما واحدا على الأقل","دقيقة واحدة على الأقل","هذا الأسبوع","هذا الشهر","rtl",["الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت","الأحد"]];
+render();
+</script>
+<style>
+*{box-sizing:border-box}
+html,body{overflow-x:hidden;max-width:100%}
+input,select{width:100%;max-width:100%;text-align:cefnter}
+button{max-width:100%}
+</style>
+<style>
+*{box-sizing:border-box}
+html,body{overflow-x:hidden;max-width:100%}
+input,select{width:100%;max-width:100%;text-align:center}
+button{max-width:100%}
+</style>
+<script>
+lang="fr";
+render();
+</script>
+<script>
+T.fr=["Quel est ton objectif ?","Ex : apprendre l'anglais","Ajouter l'objectif","Enregistrer les modifications","Modifier","Chaque jour","Je choisis les jours","Chaque semaine","Chaque mois","Rappel à","À quelle heure ?","Me rappeler combien avant ?","Combien dure la séance ?","Commencer la séance","Séance terminée ! Bravo","Séance du jour","Supprimer","Écris d'abord ton objectif","Choisis au moins un jour","Au moins une minute","Cette semaine","Ce mois","ltr",["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"]];
+T.en=["What is your goal?","Ex: learn English","Add goal","Save changes","Edit","Every day","I choose the days","Every week","Every month","Reminder at","At what time?","Remind me how long before?","How long is the session?","Start session","Session finished! Well done","Today's session","Delete","Write your goal first","Choose at least one day","At least one minute","This week","This month","ltr",["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]];
+T.de=["Was ist dein Ziel?","Z. B.: Englisch lernen","Ziel hinzufügen","Änderungen speichern","Bearbeiten","Jeden Tag","Ich wähle die Tage","Jede Woche","Jeden Monat","Erinnerung um","Um wie viel Uhr?","Wie lange vorher erinnern?","Wie lange dauert die Sitzung?","Sitzung starten","Sitzung beendet! Gut gemacht","Sitzung heute","Löschen","Schreib zuerst dein Ziel","Wähle mindestens einen Tag","Mindestens eine Minute","Diese Woche","Dieser Monat","ltr",["Mo","Di","Mi","Do","Fr","Sa","So"]];
+T.ar=["ما هو هدفك؟","مثال: تعلم الإنجليزية","إضافة الهدف","حفظ التغييرات","تعديل","كل يوم","أختار الأيام بنفسي","كل أسبوع","كل شهر","التذكير في","في أي وقت؟","ذكّرني قبل كم؟","كم تستغرق الجلسة؟","بدء الجلسة","انتهت الجلسة! أحسنت","جلسة اليوم","حذف","اكتب هدفك أولا","اختر يوما واحدا على الأقل","دقيقة واحدة على الأقل","هذا الأسبوع","هذا الشهر","rtl",["الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت","الأحد"]];
+lang="fr";
+render();
+</script>
+<script>
+T.es=["¿Cuál es tu objetivo?","Ej.: aprender inglés","Añadir el objetivo","Guardar los cambios","Editar","Cada día","Yo elijo los días","Cada semana","Cada mes","Recordatorio a las","¿A qué hora?","¿Cuánto antes recordarme?","¿Cuánto dura la sesión?","Empezar la sesión","¡Sesión terminada! Muy bien","Sesión de hoy","Eliminar","Escribe primero tu objetivo","Elige al menos un día","Al menos un minuto","Esta semana","Este mes","ltr",["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"]];
+render();
+</script>
+<script>
+T.es=["¿Cuál es tu objetivo?","Ej.: aprender inglés","Añadir el objetivo","Guardar los cambios","Editar","Cada día","Yo elijo los días","Cada semana","Cada mes","Recordatorio a las","¿A qué hora?","¿Cuánto antes recordarme?","¿Cuánto dura la sesión?","Empezar la sesión","¡Sesión terminada! Muy bien","Sesión de hoy","Eliminar","Escribe primero tu objetivo","Elige al menos un día","Al menos un minuto","Esta semana","Este mes","ltr",["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"]];
+T.it=["Qual è il tuo obiettivo?","Es.: imparare l'inglese","Aggiungi l'obiettivo","Salva le modifiche","Modifica","Ogni giorno","Scelgo io i giorni","Ogni settimana","Ogni mese","Promemoria alle","A che ora?","Quanto prima ricordarmelo?","Quanto dura la sessione?","Inizia la sessione","Sessione finita! Bravo","Sessione di oggi","Elimina","Scrivi prima il tuo obiettivo","Scegli almeno un giorno","Almeno un minuto","Questa settimana","Questo mese","ltr",["Lun","Mar","Mer","Gio","Ven","Sab","Dom"]];
+T.tr=["Hedefin ne?","Ör.: İngilizce öğrenmek","Hedefi ekle","Değişiklikleri kaydet","Düzenle","Her gün","Günleri ben seçiyorum","Her hafta","Her ay","Hatırlatma saati","Saat kaçta?","Ne kadar önce hatırlat?","Oturum ne kadar sürüyor?","Oturumu başlat","Oturum bitti! Aferin","Bugünün oturumu","Sil","Önce hedefini yaz","En az bir gün seç","En az bir dakika","Bu hafta","Bu ay","ltr",["Pzt","Sal","Çar","Per","Cum","Cmt","Paz"]];
+T.ku=["Armanca te çi ye?","Mînak: fêrbûna îngilîzî","Armancê zêde bike","Guhertinan tomar bike","Biguherîne","Her roj","Ez rojan hildibijêrim","Her hefte","Her meh","Bîranîn di saet","Di kîjan saetê de?","Çiqas berê bîra min bîne?","Danişîn çiqas didome?","Danişînê dest pê bike","Danişîn qediya! Aferîn","Danişîna îro","Jê bibe","Pêşî armanca xwe binivîse","Bi kêmanî rojekê hilbijêre","Bi kêmanî deqeyek","Vê hefteyê","Vê mehê","ltr",["Duş","Sêş","Çar","Pên","În","Şem","Yek"]];
+[["es","Español"],["it","Italiano"],["tr","Türkçe"],["ku","Kurmancî"]].forEach(function(x){var b=document.createElement("button");b.textContent=x[1];b.onclick=function(){setLang(x[0])};document.querySelector(".lang").appendChild(b);});
+render();
+</script>
+<script>
+(function(){var d=document.querySelector(".lang");d.innerHTML="";var s=document.createElement("select");s.style.width="auto";s.style.padding="8px 12px";[["fr","Français"],["en","English"],["de","Deutsch"],["ar","العربية"],["es","Español"],["it","Italiano"],["tr","Türkçe"],["ku","Kurmancî"]].forEach(function(x){var o=document.createElement("option");o.value=x[0];o.textContent=x[1];s.appendChild(o);});s.value=lang;s.onchange=function(){setLang(s.value)};d.appendChild(s);})();
+</script>
