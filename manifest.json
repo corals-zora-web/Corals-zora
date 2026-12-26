@@ -6,9 +6,8 @@
   "background_color": "#fff0f5",
   "theme_color": "#e91e63",
   "icons": [
-    {
-      "src": "IMG-20261225-WA9498.jpg",
-      "sizes": "192x192 512x512 1024x1024",
+    {    "src": "1000231850.jpg",
+    "sizes": "512x512",
       "type": "image/jpeg",
       "purpose": "any"
     }
