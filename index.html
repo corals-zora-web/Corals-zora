@@ -122,3 +122,38 @@ render();
 <script>
 (function(){var d=document.querySelector(".lang");d.innerHTML="";var s=document.createElement("select");s.style.width="auto";s.style.padding="8px 12px";[["fr","Français"],["en","English"],["de","Deutsch"],["ar","العربية"],["es","Español"],["it","Italiano"],["tr","Türkçe"],["ku","Kurmancî"]].forEach(function(x){var o=document.createElement("option");o.value=x[0];o.textContent=x[1];s.appendChild(o);});s.value=lang;s.onchange=function(){setLang(s.value)};d.appendChild(s);})();
 </script>
+<div id="extra"></div>
+<script>
+function accList(){try{return JSON.parse(localStorage.accomplished||'[]')}catch(e){return[]}}
+function accomplish(i){if(!confirm('🏆 Objectif accompli ?'))return;
+ var a=accList();var g=goals.splice(i,1)[0];g.accomplishedAt=new Date().toLocaleDateString('fr-FR');
+ a.push(g);localStorage.accomplished=JSON.stringify(a);save();render()}
+function renderExtra(){
+ document.querySelectorAll('#list .card').forEach(function(c,i){
+  if(c.querySelector('.accBtn'))return;
+  var b=document.createElement('button');b.className='accBtn';b.textContent='🏆 Accompli';
+  b.style.background='#e0a100';b.onclick=function(){accomplish(i)};c.appendChild(b);});
+ var weeks={};
+ goals.concat(accList()).forEach(function(g){Object.keys(g.done||{}).forEach(function(k){
+  var w=key(monday(new Date(k)));weeks[w]=weeks[w]||[];});});
+ var h='<div class="card"><b>📅 Historique des semaines</b>';
+ Object.keys(weeks).sort().reverse().forEach(function(w){
+  h+='<p><b>Semaine du '+w+'</b></p>';
+  goals.concat(accList()).forEach(function(g){
+   var mon=monday(new Date(w)),count=0;
+   Object.keys(g.done||{}).forEach(function(k){var d=new Date(k);
+    if(d>=mon&&d<new Date(mon.getTime()+7*864e5))count++});
+   var target=g.freq=='daily'?7:g.freq=='days'?g.days.length:1;
+   h+='<p>'+g.name+' : '+count+'/'+target+'</p>';});});
+ if(!Object.keys(weeks).length)h+='<p>Aucune semaine enregistrée.</p>';
+ h+='</div><div class="card"><b>🏆 Objectifs accomplis</b>';
+ var a=accList();
+ h+=a.length?a.map(function(g){return '<p>🏆 '+g.name+' <small>'+(g.accomplishedAt||'')+'</small></p>'}).join('')
+  :'<p>Rien pour le moment 💪</p>';
+ h+='</div>';
+ document.getElementById('extra').innerHTML=h;
+}
+var _render=render;
+render=function(){_render();renderExtra()};
+render();
+</script>
