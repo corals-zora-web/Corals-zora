@@ -312,3 +312,26 @@ let oldR6=render;render=function(){oldR6();showTimes()};
 showTimes();
 })();
 </script>
+<script>
+(function(){
+function showTimes2(){
+goals.forEach(g=>{
+if(!g.times||g.times.length<2)return;
+let cards=[...document.querySelectorAll('div')]
+.filter(e=>e.textContent.includes(g.name)
+&&e.textContent.includes(g.time)
+&&e.textContent.includes('%'))
+.sort((a,b)=>a.textContent.length-b.textContent.length);
+let card=cards[0];
+if(card&&!card.querySelector('.allTimes')){
+let d=document.createElement('div');
+d.className='allTimes';
+d.textContent='🔔 '+g.times.join(' • ');
+d.style.cssText='color:#e33;font-weight:bold;margin:4px 0';
+card.appendChild(d);
+}});
+}
+let oldR7=render;render=function(){oldR7();showTimes2()};
+showTimes2();
+})();
+</script>
