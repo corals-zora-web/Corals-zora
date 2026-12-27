@@ -104,3 +104,29 @@ if(c&&!e.target.closest('button,input,label'))c.classList.toggle('open');
 #list{display:block}
 .card{width:100%;box-sizing:border-box;margin:0 0 10px}
 </style>
+<script>
+let mode=document.createElement('div');
+mode.innerHTML=`<label>طريقة التذكير</label>
+<select id="mode"><option value="times">نختار الأوقات بنفسي</option>
+<option value="count">بعدد المرات</option></select>
+<div id="byTimes"><div id="extraTimes"></div>
+<button type="button" id="addTime">＋ زيد وقت آخر</button></div>
+<div id="byCount" style="display:none">
+<label>شحال من مرة في النهار؟</label>
+<input id="count" type="number" value="3" min="2" max="12">
+<label>كل شحال من ساعة؟</label>
+<input id="every" type="number" value="2" min="1" max="12"></div>`;
+form.insertBefore(mode,addBtn);
+mode.querySelector('#mode').onchange=e=>{
+byTimes.style.display=e.target.value=='times'?'block':'none';
+byCount.style.display=e.target.value=='count'?'block':'none'};
+addTime.onclick=()=>{let i=document.createElement('input');
+i.type='time';i.className='extraTime';extraTimes.appendChild(i)};
+addBtn.addEventListener('click',()=>setTimeout(()=>{
+let g=goals[goals.length-1];if(!g)return;
+if(document.getElementById('mode').value=='times'){
+g.times=[g.time,...[...document.querySelectorAll('.extraTime')].map(x=>x.value).filter(Boolean)];
+}else{let[h,m]=g.time.split(':').map(Number);g.times=[];
+for(let i=0;i<+count.value;i++)g.times.push(String((h+i*+every.value)%24).padStart(2,'0')+':'+String(m).padStart(2,'0'))}
+save();render()},50));
+</script>
