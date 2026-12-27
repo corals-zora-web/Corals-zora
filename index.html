@@ -77,3 +77,15 @@ editGoal=function(i){oldEdit(i);form.style.display='block'};
 let oldAdd=addGoal;
 addGoal=function(){oldAdd();if(!document.getElementById('goal').value)form.style.display='none'};
 </script>
+<script>
+function ics(i){let g=goals[i],d=new Date(),p=n=>String(n).padStart(2,'0');
+let[h,m]=g.time.split(':').map(Number);d.setHours(h,m,0,0);
+let e=new Date(d.getTime()+(g.hours*60+g.minutes)*60000);
+let f=x=>x.getFullYear()+p(x.getMonth()+1)+p(x.getDate())+'T'+p(x.getHours())+p(x.getMinutes())+'00';
+let r=g.freq=='monthly'?'RRULE:FREQ=MONTHLY':g.freq=='weekly'?'RRULE:FREQ=WEEKLY':g.freq=='days'?'RRULE:FREQ=WEEKLY;BYDAY='+g.days.map(x=>['MO','TU','WE','TH','FR','SA','SU'][x]).join(','):'RRULE:FREQ=DAILY';
+let s=['BEGIN:VCALENDAR','VERSION:2.0','BEGIN:VEVENT','UID:'+Date.now()+'@coralszora','DTSTART:'+f(d),'DTEND:'+f(e),r,'SUMMARY:🎯 '+g.name,'BEGIN:VALARM','TRIGGER:-PT'+g.lead+'M','ACTION:DISPLAY','DESCRIPTION:🎯 '+g.name,'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/calendar'}));a.download='rappel.ics';a.click()}
+function bells(){document.querySelectorAll('.card').forEach((c,i)=>{if(c.querySelector('.bell'))return;
+let b=document.createElement('button');b.className='bell';b.textContent='🔔';b.style.width='98%';b.onclick=()=>ics(i);c.appendChild(b)})}
+let oldRender=render;render=function(){oldRender();bells()};bells();
+</script>
