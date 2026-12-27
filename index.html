@@ -89,3 +89,18 @@ function bells(){document.querySelectorAll('.card').forEach((c,i)=>{if(c.querySe
 let b=document.createElement('button');b.className='bell';b.textContent='🔔';b.style.width='98%';b.onclick=()=>ics(i);c.appendChild(b)})}
 let oldRender=render;render=function(){oldRender();bells()};bells();
 </script>
+<style>
+.card{cursor:pointer}
+.card:not(.open)>*:nth-child(n+3){display:none!important}
+.card h3::after{content:' ▾'}
+</style>
+<script>
+document.addEventListener('click',e=>{
+let c=e.target.closest('.card');
+if(c&&!e.target.closest('button,input,label'))c.classList.toggle('open');
+});
+</script>
+<style>
+#list{display:block}
+.card{width:100%;box-sizing:border-box;margin:0 0 10px}
+</style>
