@@ -56,7 +56,7 @@ for(let k=0;k<7;k++){let d=new Date(mon);d.setDate(mon.getDate()+k);let kk=key(d
 cells+='<label>'+t[23][k]+'<input type="checkbox" '+(g.done&&g.done[kk]?'checked':'')+' onchange="toggle('+i+',\''+kk+'\',this.checked)"></label>'}
 let count=Object.keys(g.done||{}).filter(kk=>{let d=new Date(kk);return d>=mon&&d<new Date(mon.getTime()+7*864e5)}).length;
 let target=g.freq=='daily'?7:g.freq=='days'?g.days.length:1;
-return '<div class="card"><b>'+g.name+'</b><br><small>'+ft(g)+' • '+g.time+' • '+dur(g)+'</small><br><small>'+t[9]+' '+rem(g)+'</small><div class="week">'+cells+'</div><p class="result">'+t[20]+': '+count+'/'+target+'</p><div class="timer" id="timer'+i+'"></div><button class="start" onclick="start('+i+')">'+t[13]+'</button><button onclick="resetT('+i+')">↺ Recommencer</button><button onclick="editGoal('+i+')">'+t[4]+'</button><button onclick="del('+i+')">'+t[16]+'</button></div>'}).join('')}
+return '<div class="card"><b onclick="let d=this.nextElementSibling;d.style.display=d.style.display==\'none\'?\'block\':\'none\'" style="cursor:pointer">▸ '+g.name+'</b><div style="display:none"><small>'+ft(g)+' • '+g.time+' • '+dur(g)+'</small><br><small>'+t[9]+' '+rem(g)+'</small><div class="week">'+cells+'</div><p class="result">'+t[20]+': '+count+'/'+target+'</p><div class="timer" id="timer'+i+'"></div><button class="start" onclick="start('+i+')">'+t[13]+'</button><button onclick="resetT('+i+')">↺ Recommencer</button><button onclick="editGoal('+i+')">'+t[4]+'</button><button onclick="del('+i+')">'+t[16]+'</button></div>'}).join('')}
 </script>
 <script>
 function addGoal(){let t=T[lang],name=$('goal').value.trim();
