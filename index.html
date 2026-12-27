@@ -39,6 +39,7 @@ let edit=-1,timers={},left={},openCards=new Set();
 const $=i=>document.getElementById(i);
 function save(){localStorage.goals=JSON.stringify(goals)}
 const oldSave=save;save=function(){oldSave();if(currentUser)db.collection('users').doc(currentUser.uid).collection('private').doc('goals').set({goals:goals})};
+  auth.onAuthStateChanged(u=>{document.querySelectorAll('#auth input').forEach(e=>e.style.display=u?'none':'');document.querySelectorAll('#auth button').forEach(e=>{if(e.id!='logoutBtn')e.style.display=u?'none':''});$('authMsg').textContent='';if(u)$('list').scrollIntoView()});
 function setLang(l){lang=l;localStorage.lang=l;render()}
 function td(){$('days').style.display=$('freq').value=='days'?'flex':'none'}
 function tdMode(){$('byTimes').style.display=$('mode').value=='times'?'block':'none';$('byCount').style.display=$('mode').value=='count'?'block':'none'}
