@@ -1,35 +1,53 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#ff6f61">
 <link rel="icon" href="https://i.postimg.cc/DZhVBqfP/IMG-20261225-WA2947.jpg">
-<style>*{box-sizing:border-box}body{font-family:sans-serif;background:#fff9f5;color:#3a3a3a;text-align:center;padding:20px;margin:0}input,select,button{width:100%;padding:14px;margin:8px 0;border-radius:12px;border:none;font-size:16px;text-align:center;background:#ffe3de;color:#3a3a3a}button{background:#ff6f61;color:#fff;font-weight:bold}.lang select{width:auto;padding:8px 12px}.card{background:#ffe3de;border-radius:14px;padding:14px;margin:12px 0;text-align:left}.card button{width:48%;font-size:14px}.card .start{width:98%}small{color:#ff6f61}.days{display:none;flex-wrap:wrap;justify-content:center;gap:6px}.days label{background:#ffe3de;padding:10px;border-radius:10px}.days input{width:auto}.row{display:flex;gap:12px}.row label{width:50%}.week{display:flex;flex-wrap:wrap;gap:8px;background:#fff;padding:12px;border-radius:10px;margin:10px 0}.week label{text-align:center;font-size:13px}.week input{display:block;width:34px;height:34px;accent-color:#ff6f61}.result,.timer{color:#ff6f61;font-weight:bold}.timer{font-size:28px;text-align:center}</style>
-<div class="lang"></div>
+<style>*{box-sizing:border-box}body{font-family:sans-serif;background:#fff9f5;color:#3a3a3a;text-align:center;padding:20px;margin:0}input,select,button{width:100%;padding:14px;margin:8px 0;border-radius:12px;border:none;font-size:16px;text-align:center;background:#ffe3de;color:#3a3a3a}button{background:#ff6f61;color:#fff;font-weight:bold}.lang select{width:auto;padding:8px 12px}.card{background:#ffe3de;border-radius:14px;padding:14px;margin:0 0 10px;text-align:left;cursor:pointer}.card button{width:48%;font-size:14px}.card .wide{width:98%}small{color:#ff6f61}.allTimes{color:#e33;font-weight:bold;margin:4px 0}.days{display:none;flex-wrap:wrap;justify-content:center;gap:6px}.days label{background:#ffe3de;padding:10px;border-radius:10px}.days input{width:auto}.row{display:flex;gap:12px}.row label{width:50%}.week{display:flex;flex-wrap:wrap;gap:8px;background:#fff;padding:12px;border-radius:10px;margin:10px 0}.week label{text-align:center;font-size:13px}.week input{display:block;width:34px;height:34px;accent-color:#ff6f61}.result,.timer{color:#ff6f61;font-weight:bold}.timer{font-size:28px;text-align:center}#form{display:none}#plus{position:fixed;right:16px;bottom:16px;width:62px;height:62px;border-radius:50%;font-size:32px;z-index:999;padding:0}</style>
+<div class="lang"><select id="langSel" onchange="setLang(this.value)">
+<option value="fr">Français</option><option value="en">English</option><option value="de">Deutsch</option><option value="ar">العربية</option><option value="es">Español</option><option value="it">Italiano</option><option value="tr">Türkçe</option><option value="ku">Kurmancî</option></select></div>
 <img src="https://i.postimg.cc/DZhVBqfP/IMG-20261225-WA2947.jpg" style="width:270px;max-width:85%">
+<div id="list"></div>
+<div id="form">
 <p id="q"></p><input id="goal">
 <select id="freq" onchange="td()"><option value="daily"></option><option value="days"></option><option value="weekly"></option><option value="monthly"></option></select>
-<div class="days" id="days"></div><p id="timeL"></p><input type="time" id="time" value="19:00">
+<div class="days" id="days"></div>
+<p id="timeL"></p><input type="time" id="time" value="19:00">
+<p id="modeL"></p>
+<select id="mode" onchange="tdMode()"><option value="times"></option><option value="count"></option></select>
+<div id="byTimes"><div id="extraTimes"></div><button type="button" id="addTime" onclick="addExtra()"></button></div>
+<div id="byCount" style="display:none"><p id="countL"></p><input id="count" type="number" value="3" min="2" max="12"><p id="everyL"></p><input id="every" type="number" value="2" min="1" max="12"></div>
 <p id="leadL"></p><select id="lead"><option value="0">0 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">1 h</option><option value="120">2 h</option><option value="1440">24 h</option></select>
 <p id="durL"></p><div class="row"><label>H<input type="number" id="hours" value="0"></label><label>Min<input type="number" id="minutes" value="10"></label></div>
-<button id="add" onclick="addGoal()"></button><div id="list"></div>
+<button id="add" onclick="addGoal()"></button>
+</div>
+<button id="plus" onclick="toggleForm()">＋</button>
 <script>
 const T={
-fr:["Quel est ton objectif ?","Exemple : apprendre l'anglais","Ajouter l'objectif","Enregistrer","Modifier","Chaque jour","Je choisis les jours","Chaque semaine","Chaque mois","Rappel à","À quelle heure ?","Me rappeler avant ?","Durée de la séance ?","Commencer la séance","Séance terminée ! Bravo","Supprimer","Écris ton objectif","Choisis un jour","Au moins 1 minute","Cette semaine","ltr",["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"]],
-ar:["ما هو هدفك؟","مثال: تعلم الإنجليزية","إضافة الهدف","حفظ التغييرات","تعديل","كل يوم","أختار الأيام بنفسي","كل أسبوع","كل شهر","التذكير في","في أي وقت؟","ذكّرني قبل كم؟","كم تستغرق الجلسة؟","بدء الجلسة","انتهت الجلسة! أحسنت","حذف","اكتب هدفك أولا","اختر يوما واحدا","دقيقة واحدة على الأقل","هذا الأسبوع","rtl",["الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت","الأحد"]],
-en:["What is your goal?","Example: learn English","Add goal","Save changes","Edit","Every day","I choose the days","Every week","Every month","Reminder at","At what time?","Remind me before?","Session duration?","Start the session","Session finished!","Delete","Write your goal","Choose a day","At least 1 minute","This week","ltr",["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]],
-de:["Was ist dein Ziel?","Beispiel: Englisch lernen","Ziel hinzufügen","Speichern","Ändern","Jeden Tag","Ich wähle die Tage","Jede Woche","Jeden Monat","Erinnerung um","Um wie viel Uhr?","Vorher erinnern?","Dauer der Sitzung?","Sitzung starten","Sitzung beendet!","Löschen","Schreib dein Ziel","Wähle einen Tag","Mindestens 1 Minute","Diese Woche","ltr",["Mo","Di","Mi","Do","Fr","Sa","So"]],
-es:["¿Cuál es tu objetivo?","Ej.: aprender inglés","Añadir el objetivo","Guardar","Editar","Cada día","Yo elijo los días","Cada semana","Cada mes","Recordatorio a las","¿A qué hora?","¿Cuánto antes?","¿Cuánto dura la sesión?","Empezar la sesión","¡Sesión terminada!","Eliminar","Escribe tu objetivo","Elige un día","Al menos un minuto","Esta semana","ltr",["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"]],
-it:["Qual è il tuo obiettivo?","Es.: imparare l'inglese","Aggiungi l'obiettivo","Salva","Modifica","Ogni giorno","Scelgo io i giorni","Ogni settimana","Ogni mese","Promemoria alle","A che ora?","Quanto prima?","Quanto dura la sessione?","Inizia la sessione","Sessione finita!","Elimina","Scrivi il tuo obiettivo","Scegli un giorno","Almeno un minuto","Questa settimana","ltr",["Lun","Mar","Mer","Gio","Ven","Sab","Dom"]],
-tr:["Hedefin ne?","Ör.: İngilizce öğrenmek","Hedefi ekle","Kaydet","Düzenle","Her gün","Günleri ben seçiyorum","Her hafta","Her ay","Hatırlatma saati","Saat kaçta?","Ne kadar önce?","Oturum ne kadar sürüyor?","Oturumu başlat","Oturum bitti!","Sil","Hedefini yaz","Bir gün seç","En az bir dakika","Bu hafta","ltr",["Pzt","Sal","Çar","Per","Cum","Cmt","Paz"]],
-ku:["Armanca te çi ye?","Mînak: fêrbûna îngilîzî","Armancê zêde bike","Tomar bike","Biguherîne","Her roj","Ez rojan hildibijêrim","Her hefte","Her meh","Bîranîn di saet","Di kîjan saetê de?","Çiqas berê?","Danişîn çiqas didome?","Danişînê dest pê bike","Danişîn qediya!","Jê bibe","Armanca xwe binivîse","Rojekê hilbijêre","Bi kêmanî deqeyek","Vê hefteyê","ltr",["Duş","Sêş","Çar","Pên","În","Şem","Yek"]]};
+fr:["Quel est ton objectif ?","Exemple : apprendre l'anglais","Ajouter l'objectif","Enregistrer","Modifier","Chaque jour","Je choisis les jours","Chaque semaine","Chaque mois","Rappel à","À quelle heure ?","Me rappeler avant ?","Durée de la séance ?","Commencer la séance","Séance terminée ! Bravo","Supprimer","Écris ton objectif","Choisis un jour","Au moins 1 minute","Cette semaine","ltr",["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],"Mode de rappel","Choisir les horaires","Par nombre de fois","＋ Ajouter un horaire","Combien de fois par jour ?","Toutes les combien d'heures ?","↺ Recommencer"],
+ar:["ما هو هدفك؟","مثال: تعلم الإنجليزية","إضافة الهدف","حفظ التغييرات","تعديل","كل يوم","أختار الأيام بنفسي","كل أسبوع","كل شهر","التذكير في","في أي وقت؟","ذكّرني قبل كم؟","كم تستغرق الجلسة؟","بدء الجلسة","انتهت الجلسة! أحسنت","حذف","اكتب هدفك أولا","اختر يوما واحدا","دقيقة واحدة على الأقل","هذا الأسبوع","rtl",["الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت","الأحد"],"طريقة التذكير","نختار الأوقات بنفسي","بعدد المرات","＋ زيد وقت آخر","شحال من مرة في النهار؟","كل شحال من ساعة؟","↺ عاود من الأول"],
+en:["What is your goal?","Example: learn English","Add goal","Save changes","Edit","Every day","I choose the days","Every week","Every month","Reminder at","At what time?","Remind me before?","Session duration?","Start the session","Session finished!","Delete","Write your goal","Choose a day","At least 1 minute","This week","ltr",["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"Reminder mode","Choose the times","By number of times","＋ Add a time","How many times a day?","Every how many hours?","↺ Restart"],
+de:["Was ist dein Ziel?","Beispiel: Englisch lernen","Ziel hinzufügen","Speichern","Ändern","Jeden Tag","Ich wähle die Tage","Jede Woche","Jeden Monat","Erinnerung um","Um wie viel Uhr?","Vorher erinnern?","Dauer der Sitzung?","Sitzung starten","Sitzung beendet!","Löschen","Schreib dein Ziel","Wähle einen Tag","Mindestens 1 Minute","Diese Woche","ltr",["Mo","Di","Mi","Do","Fr","Sa","So"],"Erinnerungsart","Zeiten wählen","Nach Anzahl","＋ Zeit hinzufügen","Wie oft pro Tag?","Alle wie viele Stunden?","↺ Neustart"],
+es:["¿Cuál es tu objetivo?","Ej.: aprender inglés","Añadir el objetivo","Guardar","Editar","Cada día","Yo elijo los días","Cada semana","Cada mes","Recordatorio a las","¿A qué hora?","¿Cuánto antes?","¿Cuánto dura la sesión?","Empezar la sesión","¡Sesión terminada!","Eliminar","Escribe tu objetivo","Elige un día","Al menos un minuto","Esta semana","ltr",["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"],"Modo de recordatorio","Elegir los horarios","Por número de veces","＋ Añadir un horario","¿Cuántas veces al día?","¿Cada cuántas horas?","↺ Reiniciar"],
+it:["Qual è il tuo obiettivo?","Es.: imparare l'inglese","Aggiungi l'obiettivo","Salva","Modifica","Ogni giorno","Scelgo io i giorni","Ogni settimana","Ogni mese","Promemoria alle","A che ora?","Quanto prima?","Quanto dura la sessione?","Inizia la sessione","Sessione finita!","Elimina","Scrivi il tuo obiettivo","Scegli un giorno","Almeno un minuto","Questa settimana","ltr",["Lun","Mar","Mer","Gio","Ven","Sab","Dom"],"Modalità promemoria","Scegli gli orari","Per numero di volte","＋ Aggiungi un orario","Quante volte al giorno?","Ogni quante ore?","↺ Ricomincia"],
+tr:["Hedefin ne?","Ör.: İngilizce öğrenmek","Hedefi ekle","Kaydet","Düzenle","Her gün","Günleri ben seçiyorum","Her hafta","Her ay","Hatırlatma saati","Saat kaçta?","Ne kadar önce?","Oturum ne kadar sürüyor?","Oturumu başlat","Oturum bitti!","Sil","Hedefini yaz","Bir gün seç","En az bir dakika","Bu hafta","ltr",["Pzt","Sal","Çar","Per","Cum","Cmt","Paz"],"Hatırlatma şekli","Saatleri seç","Sayıya göre","＋ Saat ekle","Günde kaç kez?","Kaç saatte bir?","↺ Yeniden başlat"],
+ku:["Armanca te çi ye?","Mînak: fêrbûna îngilîzî","Armancê zêde bike","Tomar bike","Biguherîne","Her roj","Ez rojan hildibijêrim","Her hefte","Her meh","Bîranîn di saet","Di kîjan saetê de?","Çiqas berê?","Danişîn çiqas didome?","Danişînê dest pê bike","Danişîn qediya!","Jê bibe","Armanca xwe binivîse","Rojekê hilbijêre","Bi kêmanî deqeyek","Vê hefteyê","ltr",["Duş","Sêş","Çar","Pên","În","Şem","Yek"],"Şêweya bîranînê","Demjimêran hilbijêre","Li gorî hejmarê","＋ Demjimêrekê zêde bike","Rojê çend caran?","Her çend saetan?","↺ Ji nû ve dest pê bike"]};
 let lang=localStorage.lang||'fr';if(!T[lang])lang='fr';
 let goals=[];try{goals=JSON.parse(localStorage.goals||'[]')}catch(e){}
-let edit=-1,timers={},left={};const $=i=>document.getElementById(i);
+let edit=-1,timers={},left={},openCards=new Set();
+const $=i=>document.getElementById(i);
 function save(){localStorage.goals=JSON.stringify(goals)}
 function setLang(l){lang=l;localStorage.lang=l;render()}
 function td(){$('days').style.display=$('freq').value=='days'?'flex':'none'}
+function tdMode(){$('byTimes').style.display=$('mode').value=='times'?'block':'none';$('byCount').style.display=$('mode').value=='count'?'block':'none'}
+function toggleForm(){let f=$('form');f.style.display=f.style.display=='block'?'none':'block';if(f.style.display=='block')f.scrollIntoView()}
+function addExtra(v){let i=document.createElement('input');i.type='time';i.className='extraTime';if(v)i.value=v;$('extraTimes').appendChild(i)}
 function monday(d){d=new Date(d);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
 function key(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
-function render(){let t=T[lang];document.body.dir=t[20];q.textContent=t[0];goal.placeholder=t[1];add.textContent=edit>=0?t[3]:t[2];
-[...freq.options].forEach((o,i)=>o.textContent=t[5+i]);timeL.textContent=t[10];leadL.textContent=t[11];durL.textContent=t[12];
+function render(){let t=T[lang];document.body.dir=t[20];$('langSel').value=lang;
+q.textContent=t[0];goal.placeholder=t[1];add.textContent=edit>=0?t[3]:t[2];
+[...freq.options].forEach((o,i)=>o.textContent=t[5+i]);
+timeL.textContent=t[10];leadL.textContent=t[11];durL.textContent=t[12];
+modeL.textContent=t[22];mode.options[0].textContent=t[23];mode.options[1].textContent=t[24];
+addTime.textContent=t[25];countL.textContent=t[26];everyL.textContent=t[27];tdMode();
 let c=[...document.querySelectorAll('.day:checked')].map(x=>x.value);
 days.innerHTML=t[21].map((d,i)=>`<label><input type="checkbox" class="day" value="${i}" ${c.includes(''+i)?'checked':''}> ${d}</label>`).join('');td();
 list.innerHTML=goals.map((g,i)=>{let mon=monday(new Date()),cells='';
@@ -38,300 +56,41 @@ cells+=`<label>${t[21][k]}<input type="checkbox" ${g.done&&g.done[kk]?'checked':
 let n=Object.keys(g.done||{}).filter(kk=>{let d=new Date(kk);return d>=mon&&d<new Date(mon.getTime()+7*864e5)}).length;
 let target=g.freq=='daily'?7:g.freq=='days'?g.days.length:1;
 let f=g.freq=='days'?g.days.map(d=>t[21][d]).join('، '):t[5+['daily','days','weekly','monthly'].indexOf(g.freq)];
-return `<div class="card"><b>${g.name}</b><br><small>${f} • ${g.time} • ${g.hours?g.hours+'h ':''}${g.minutes?g.minutes+'min':''}</small><div class="week">${cells}</div><p class="result">${t[19]}: ${n}/${target}</p><div class="timer" id="timer${i}"></div><button class="start" onclick="start(${i})">${t[13]}</button><button onclick="editGoal(${i})">${t[4]}</button><button onclick="del(${i})">${t[15]}</button></div>`}).join('')}
+let times=g.times&&g.times.length>1?`<div class="allTimes">🔔 ${g.times.join(' • ')}</div>`:'';
+let open=openCards.has(i);
+return `<div class="card" onclick="cardClick(event,${i})"><b>${g.name} ${open?'▴':'▾'}</b><br><small>${f} • ${g.time} • ${g.hours?g.hours+'h ':''}${g.minutes?g.minutes+'min':''}</small>${times}<div style="display:${open?'block':'none'}"><div class="week">${cells}</div><p class="result">${t[19]}: ${n}/${target}</p><div class="timer" id="timer${i}"></div><button class="wide" onclick="start(${i},this)">${t[13]}</button><button class="wide" onclick="resetTimer(${i})">${t[28]}</button><button onclick="editGoal(${i})">${t[4]}</button><button onclick="del(${i})">${t[15]}</button><button class="wide" onclick="ics(${i})">🔔</button></div></div>`}).join('')}
+function cardClick(e,i){if(e.target.closest('button,input,label'))return;openCards.has(i)?openCards.delete(i):openCards.add(i);render()}
+function calcTimes(){if(mode.value=='times')return[time.value,...[...document.querySelectorAll('.extraTime')].map(x=>x.value).filter(Boolean)];
+let[h,m]=time.value.split(':').map(Number),r=[];
+for(let i=0;i<+count.value;i++)r.push(String((h+i*+every.value)%24).padStart(2,'0')+':'+String(m).padStart(2,'0'));return r}
 function addGoal(){let t=T[lang],name=goal.value.trim();if(!name)return alert(t[16]);
 let ds=[...document.querySelectorAll('.day:checked')].map(x=>+x.value);
 if(freq.value=='days'&&!ds.length)return alert(t[17]);
 let h=+hours.value||0,m=+minutes.value||0;if(h*60+m<1)return alert(t[18]);
-let g={name,freq:freq.value,days:ds,time:time.value,lead:+lead.value,hours:h,minutes:m,done:edit>=0?goals[edit].done||{}:{}};
-if(edit>=0){goals[edit]=g;edit=-1}else goals.push(g);save();goal.value='';render()}
-function editGoal(i){let g=goals[i];edit=i;goal.value=g.name;freq.value=g.freq;time.value=g.time;lead.value=g.lead;hours.value=g.hours;minutes.value=g.minutes;render();document.querySelectorAll('.day').forEach(x=>x.checked=g.days.includes(+x.value));td();scrollTo(0,0)}
+let g={name,freq:freq.value,days:ds,time:time.value,lead:+lead.value,hours:h,minutes:m,mode:mode.value,count:+count.value,every:+every.value,times:calcTimes(),done:edit>=0?goals[edit].done||{}:{}};
+if(edit>=0){goals[edit]=g;edit=-1}else goals.push(g);
+save();goal.value='';extraTimes.innerHTML='';$('form').style.display='none';render()}
+function editGoal(i){let g=goals[i];edit=i;goal.value=g.name;freq.value=g.freq;time.value=g.time;lead.value=g.lead;hours.value=g.hours;minutes.value=g.minutes;
+mode.value=g.mode||'times';count.value=g.count||3;every.value=g.every||2;
+extraTimes.innerHTML='';(g.times||[]).slice(1).forEach(v=>addExtra(v));
+render();document.querySelectorAll('.day').forEach(x=>x.checked=g.days.includes(+x.value));td();
+$('form').style.display='block';$('form').scrollIntoView()}
 function del(i){goals.splice(i,1);save();render()}
 function toggle(i,kk,v){goals[i].done=goals[i].done||{};if(v){goals[i].done[kk]=1;cheer()}else delete goals[i].done[kk];save();render()}
 function cheer(){let s=['🎉','⭐','👏','💪','❤️'];for(let i=0;i<40;i++){let d=document.createElement('div');d.textContent=s[i%5];d.style.cssText='position:fixed;top:-40px;font-size:32px;z-index:9999;left:'+Math.random()*100+'vw;transition:2.5s';document.body.appendChild(d);setTimeout(()=>{d.style.top='110vh';d.style.transform='rotate(360deg)'},50);setTimeout(()=>d.remove(),2700)}try{let a=new(window.AudioContext||webkitAudioContext)();[523,659,784].forEach((f,i)=>{let o=a.createOscillator(),g=a.createGain();o.frequency.value=f;o.connect(g);g.connect(a.destination);g.gain.value=.15;o.start(a.currentTime+i*.15);o.stop(a.currentTime+i*.15+.2)})}catch(e){}}
-function start(i){let b=$('timer'+i).parentElement.querySelector('button');
-if(timers[i]){clearInterval(timers[i]);timers[i]=null;b.textContent='▶';return}
+function start(i,b){if(timers[i]){clearInterval(timers[i]);timers[i]=null;b.textContent='▶';return}
 let s=left[i]!=null?left[i]:(goals[i].hours*60+goals[i].minutes)*60;
 function tick(){let e=$('timer'+i);if(!e)return;e.textContent=[s/3600,s%3600/60,s%60].map(x=>String(Math.floor(x)).padStart(2,'0')).join(':');left[i]=s;
-if(s<=0){clearInterval(timers[i]);timers[i]=null;left[i]=null;cheer();alert(T[lang][14]);return}s--}
+if(s<=0){clearInterval(timers[i]);timers[i]=null;left[i]=null;cheer();alert(T[lang][14]);render();return}s--}
 tick();timers[i]=setInterval(tick,1000);b.textContent='⏸'}
-let sel=document.createElement('select');
-[['fr','Français'],['en','English'],['de','Deutsch'],['ar','العربية'],['es','Español'],['it','Italiano'],['tr','Türkçe'],['ku','Kurmancî']].forEach(x=>{let o=document.createElement('option');o.value=x[0];o.textContent=x[1];sel.appendChild(o)});
-sel.value=lang;sel.onchange=()=>setLang(sel.value);document.querySelector('.lang').appendChild(sel);
-render();
- </script>
-<script>
-let form=document.createElement('div');
-form.style.display='none';
-['q','goal','freq','days','timeL','time','leadL','lead','durL','add'].forEach(id=>form.appendChild(document.getElementById(id)));
-form.insertBefore(document.querySelector('.row'),document.getElementById('add'));
-document.querySelector('img').after(document.getElementById('list'));
-document.body.appendChild(form);
-let plus=document.createElement('button');
-plus.textContent='＋';
-plus.style.cssText='position:fixed;right:16px;bottom:16px;width:62px;height:62px;border-radius:50%;font-size:32px;z-index:999;padding:0';
-plus.onclick=function(){form.style.display=form.style.display=='none'?'block':'none';if(form.style.display=='block')form.scrollIntoView()};
-document.body.appendChild(plus);
-let oldEdit=editGoal;
-editGoal=function(i){oldEdit(i);form.style.display='block'};
-let oldAdd=addGoal;
-addGoal=function(){oldAdd();if(!document.getElementById('goal').value)form.style.display='none'};
-</script>
-<script>
-function ics(i){let g=goals[i],d=new Date(),p=n=>String(n).padStart(2,'0');
-let[h,m]=g.time.split(':').map(Number);d.setHours(h,m,0,0);
-let e=new Date(d.getTime()+(g.hours*60+g.minutes)*60000);
+function resetTimer(i){clearInterval(timers[i]);timers[i]=null;left[i]=null;openCards.add(i);render()}
+function ics(i){let g=goals[i],p=n=>String(n).padStart(2,'0');
 let f=x=>x.getFullYear()+p(x.getMonth()+1)+p(x.getDate())+'T'+p(x.getHours())+p(x.getMinutes())+'00';
 let r=g.freq=='monthly'?'RRULE:FREQ=MONTHLY':g.freq=='weekly'?'RRULE:FREQ=WEEKLY':g.freq=='days'?'RRULE:FREQ=WEEKLY;BYDAY='+g.days.map(x=>['MO','TU','WE','TH','FR','SA','SU'][x]).join(','):'RRULE:FREQ=DAILY';
-let s=['BEGIN:VCALENDAR','VERSION:2.0','BEGIN:VEVENT','UID:'+Date.now()+'@coralszora','DTSTART:'+f(d),'DTEND:'+f(e),r,'SUMMARY:🎯 '+g.name,'BEGIN:VALARM','TRIGGER:-PT'+g.lead+'M','ACTION:DISPLAY','DESCRIPTION:🎯 '+g.name,'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+let ev=(g.times&&g.times.length?g.times:[g.time]).map((tm,k)=>{let d=new Date(),[h,m]=tm.split(':').map(Number);d.setHours(h,m,0,0);
+let e=new Date(d.getTime()+(g.hours*60+g.minutes)*60000);
+return['BEGIN:VEVENT','UID:'+Date.now()+'-'+k+'@coralszora','DTSTART:'+f(d),'DTEND:'+f(e),r,'SUMMARY:🎯 '+g.name,'BEGIN:VALARM','TRIGGER:-PT'+g.lead+'M','ACTION:DISPLAY','DESCRIPTION:🎯 '+g.name,'END:VALARM','END:VEVENT'].join('\r\n')}).join('\r\n');
+let s='BEGIN:VCALENDAR\r\nVERSION:2.0\r\n'+ev+'\r\nEND:VCALENDAR';
 let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/calendar'}));a.download='rappel.ics';a.click()}
-function bells(){document.querySelectorAll('.card').forEach((c,i)=>{if(c.querySelector('.bell'))return;
-let b=document.createElement('button');b.className='bell';b.textContent='🔔';b.style.width='98%';b.onclick=()=>ics(i);c.appendChild(b)})}
-let oldRender=render;render=function(){oldRender();bells()};bells();
-</script>
-<style>
-.card{cursor:pointer}
-.card:not(.open)>*:nth-child(n+3){display:none!important}
-.card h3::after{content:' ▾'}
-</style>
-<script>
-document.addEventListener('click',e=>{
-let c=e.target.closest('.card');
-if(c&&!e.target.closest('button,input,label'))c.classList.toggle('open');
-});
-</script>
-<style>
-#list{display:block}
-.card{width:100%;box-sizing:border-box;margin:0 0 10px}
-</style>
-<script>
-let mode=document.createElement('div');
-mode.innerHTML=`<label>طريقة التذكير</label>
-<select id="mode"><option value="times">نختار الأوقات بنفسي</option>
-<option value="count">بعدد المرات</option></select>
-<div id="byTimes"><div id="extraTimes"></div>
-<button type="button" id="addTime">＋ زيد وقت آخر</button></div>
-<div id="byCount" style="display:none">
-<label>شحال من مرة في النهار؟</label>
-<input id="count" type="number" value="3" min="2" max="12">
-<label>كل شحال من ساعة؟</label>
-<input id="every" type="number" value="2" min="1" max="12"></div>`;
-form.insertBefore(mode,addBtn);
-mode.querySelector('#mode').onchange=e=>{
-byTimes.style.display=e.target.value=='times'?'block':'none';
-byCount.style.display=e.target.value=='count'?'block':'none'};
-addTime.onclick=()=>{let i=document.createElement('input');
-i.type='time';i.className='extraTime';extraTimes.appendChild(i)};
-addBtn.addEventListener('click',()=>setTimeout(()=>{
-let g=goals[goals.length-1];if(!g)return;
-if(document.getElementById('mode').value=='times'){
-g.times=[g.time,...[...document.querySelectorAll('.extraTime')].map(x=>x.value).filter(Boolean)];
-}else{let[h,m]=g.time.split(':').map(Number);g.times=[];
-for(let i=0;i<+count.value;i++)g.times.push(String((h+i*+every.value)%24).padStart(2,'0')+':'+String(m).padStart(2,'0'))}
-save();render()},50));
-</script>
-<script>
-if(!document.getElementById('mode')){
-let btn=[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Ajouter'));
-let d=document.createElement('div');
-d.innerHTML=`<label>طريقة التذكير</label>
-<select id="mode"><option value="times">نختار الأوقات بنفسي</option>
-<option value="count">بعدد المرات</option></select>
-<div id="byTimes"><div id="extraTimes"></div>
-<button type="button" id="addTime">＋ زيد وقت آخر</button></div>
-<div id="byCount" style="display:none">
-<label>شحال من مرة في النهار؟</label>
-<input id="count" type="number" value="3" min="2" max="12">
-<label>كل شحال من ساعة؟</label>
-<input id="every" type="number" value="2" min="1" max="12"></div>`;
-btn.before(d);
-document.getElementById('mode').onchange=e=>{
-byTimes.style.display=e.target.value=='times'?'block':'none';
-byCount.style.display=e.target.value=='count'?'block':'none'};
-addTime.onclick=()=>{let i=document.createElement('input');
-i.type='time';i.className='extraTime';extraTimes.appendChild(i)};
-btn.addEventListener('click',()=>setTimeout(()=>{
-let g=goals[goals.length-1];if(!g)return;
-if(document.getElementById('mode').value=='times'){
-g.times=[g.time,...[...document.querySelectorAll('.extraTime')].map(x=>x.value).filter(Boolean)];
-}else{let[h,m]=g.time.split(':').map(Number);g.times=[];
-for(let i=0;i<+count.value;i++)g.times.push(String((h+i*+every.value)%24).padStart(2,'0')+':'+String(m).padStart(2,'0'))}
-save();render()},50));
-}
-</script>
-<script>
-(function(){let openIdx=-1;
-function addReset(){
-document.querySelectorAll('.card').forEach((c,i)=>{
-if(c.querySelector('.resetBtn'))return;
-let b=document.createElement('button');
-b.className='resetBtn';b.textContent='↺ عاود من الأول';
-b.style.width='98%';
-b.onclick=()=>{
-for(let k=1;k<10000;k++)clearInterval(k);
-let g=goals[i],total=(g.hours*60+g.minutes)*60;
-['remaining','left','seconds','timeLeft','remain'].forEach(f=>{if(f in g)g[f]=total});
-['end','endTime','started','startTime'].forEach(f=>delete g[f]);
-g.running=false;openIdx=i;save();render()};
-let bell=c.querySelector('.bell');
-bell?bell.before(b):c.appendChild(b);
-if(i===openIdx)c.classList.add('open');
-})}
-let oldR2=render;render=function(){oldR2();addReset()};
-addReset();
-})();
-</script>
-<script>
-(function(){
-let map={'طريقة التذكير':'Mode de rappel','نختار الأوقات بنفسي':'Choisir les horaires','بعدد المرات':'Par nombre de fois','شحال من مرة في النهار؟':'Combien de fois par jour ?','كل شحال من ساعة؟':'Toutes les combien d\'heures ?','＋ زيد وقت آخر':'＋ Ajouter un horaire','↺ عاود من الأول':'↺ Recommencer'};
-function traduire(){document.querySelectorAll('label,button,option').forEach(e=>{if(map[e.textContent.trim()])e.textContent=map[e.textContent.trim()]})}
-if(!document.getElementById('mode')){
-let btnR=[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Ajouter'));
-let dR=document.createElement('div');
-dR.innerHTML=`<label>Mode de rappel</label>
-<select id="mode"><option value="times">Choisir les horaires</option>
-<option value="count">Par nombre de fois</option></select>
-<div id="byTimes"><div id="extraTimes"></div>
-<button type="button" id="addTime">＋ Ajouter un horaire</button></div>
-<div id="byCount" style="display:none">
-<label>Combien de fois par jour ?</label>
-<input id="count" type="number" value="3" min="2" max="12">
-<label>Toutes les combien d'heures ?</label>
-<input id="every" type="number" value="2" min="1" max="12"></div>`;
-btnR.before(dR);
-document.getElementById('mode').onchange=e=>{
-byTimes.style.display=e.target.value=='times'?'block':'none';
-byCount.style.display=e.target.value=='count'?'block':'none'};
-addTime.onclick=()=>{let i=document.createElement('input');
-i.type='time';i.className='extraTime';extraTimes.appendChild(i)};
-btnR.addEventListener('click',()=>setTimeout(()=>{
-let g=goals[goals.length-1];if(!g)return;
-if(document.getElementById('mode').value=='times'){
-g.times=[g.time,...[...document.querySelectorAll('.extraTime')].map(x=>x.value).filter(Boolean)];
-}else{let[h,m]=g.time.split(':').map(Number);g.times=[];
-for(let i=0;i<+count.value;i++)g.times.push(String((h+i*+every.value)%24).padStart(2,'0')+':'+String(m).padStart(2,'0'))}
-save();render()},50));
-}
-traduire();
-let oldR3=render;render=function(){oldR3();traduire()};
-})();
-</script>
-<script>
-(function(){
-let W={
-fr:['Mode de rappel','Choisir les horaires','Par nombre de fois','＋ Ajouter un horaire','Combien de fois par jour ?',"Toutes les combien d'heures ?",'↺ Recommencer'],
-ar:['طريقة التذكير','نختار الأوقات بنفسي','بعدد المرات','＋ زيد وقت آخر','شحال من مرة في النهار؟','كل شحال من ساعة؟','↺ عاود من الأول'],
-en:['Reminder mode','Choose the times','By number of times','＋ Add a time','How many times a day?','Every how many hours?','↺ Restart'],
-de:['Erinnerungsart','Zeiten wählen','Nach Anzahl','＋ Zeit hinzufügen','Wie oft pro Tag?','Alle wie viele Stunden?','↺ Neustart'],
-es:['Modo de recordatorio','Elegir los horarios','Por número de veces','＋ Añadir un horario','¿Cuántas veces al día?','¿Cada cuántas horas?','↺ Reiniciar'],
-it:['Modalità promemoria','Scegli gli orari','Per numero di volte','＋ Aggiungi un orario','Quante volte al giorno?','Ogni quante ore?','↺ Ricomincia'],
-tr:['Hatırlatma şekli','Saatleri seç','Sayıya göre','＋ Saat ekle','Günde kaç kez?','Kaç saatte bir?','↺ Yeniden başlat'],
-ku:['Şêweya bîranînê','Demjimêran hilbijêre','Li gorî hejmarê','＋ Demjimêrekê zêde bike','Rojê çend caran?','Her çend saetan?','↺ Ji nû ve dest pê bike']};
-function appliquer(){
-let w=W[lang]||W.fr,m=document.getElementById('mode');
-if(m){let labels=m.parentElement.querySelectorAll('label');
-if(labels[0])labels[0].textContent=w[0];
-m.options[0].textContent=w[1];m.options[1].textContent=w[2];
-let at=document.getElementById('addTime');if(at)at.textContent=w[3];
-let bc=document.querySelectorAll('#byCount label');
-if(bc[0])bc[0].textContent=w[4];if(bc[1])bc[1].textContent=w[5];}
-document.querySelectorAll('.resetBtn').forEach(b=>b.textContent=w[6]);
-}
-let oldR4=render;render=function(){oldR4();appliquer()};
-appliquer();
-})();
-</script>
-<script>
-(function(){
-let W={fr:['Mode de rappel','Choisir les horaires','Par nombre de fois','＋ Ajouter un horaire','Combien de fois par jour ?',"Toutes les combien d'heures ?"],
-ar:['طريقة التذكير','نختار الأوقات بنفسي','بعدد المرات','＋ زيد وقت آخر','شحال من مرة في النهار؟','كل شحال من ساعة؟'],
-en:['Reminder mode','Choose the times','By number of times','＋ Add a time','How many times a day?','Every how many hours?'],
-de:['Erinnerungsart','Zeiten wählen','Nach Anzahl','＋ Zeit hinzufügen','Wie oft pro Tag?','Alle wie viele Stunden?'],
-es:['Modo de recordatorio','Elegir los horarios','Por número de veces','＋ Añadir un horario','¿Cuántas veces al día?','¿Cada cuántas horas?'],
-it:['Modalità promemoria','Scegli gli orari','Per numero di volte','＋ Aggiungi un orario','Quante volte al giorno?','Ogni quante ore?'],
-tr:['Hatırlatma şekli','Saatleri seç','Sayıya göre','＋ Saat ekle','Günde kaç kez?','Kaç saatte bir?'],
-ku:['Şêweya bîranînê','Demjimêran hilbijêre','Li gorî hejmarê','＋ Demjimêrekê zêde bike','Rojê çend caran?','Her çend saetan?']};
-function ensure(){
-let w=W[lang]||W.fr;
-if(!document.getElementById('mode')){
-let btn=[...document.querySelectorAll('button')].find(b=>b.id=='add'||b.textContent.includes("Ajouter l'objectif")||b.textContent.includes('Add goal'));
-if(!btn)return;
-let d=document.createElement('div');
-d.innerHTML=`<label>${w[0]}</label>
-<select id="mode"><option value="times">${w[1]}</option>
-<option value="count">${w[2]}</option></select>
-<div id="byTimes"><div id="extraTimes"></div>
-<button type="button" id="addTime">${w[3]}</button></div>
-<div id="byCount" style="display:none">
-<label>${w[4]}</label>
-<input id="count" type="number" value="3" min="2" max="12">
-<label>${w[5]}</label>
-<input id="every" type="number" value="2" min="1" max="12"></div>`;
-btn.before(d);
-document.getElementById('mode').onchange=e=>{
-byTimes.style.display=e.target.value=='times'?'block':'none';
-byCount.style.display=e.target.value=='count'?'block':'none'};
-addTime.onclick=()=>{let i=document.createElement('input');
-i.type='time';i.className='extraTime';extraTimes.appendChild(i)};
-btn.addEventListener('click',()=>setTimeout(()=>{
-let g=goals[goals.length-1],m=document.getElementById('mode');
-if(!g||!m)return;
-if(m.value=='times'){g.times=[g.time,...[...document.querySelectorAll('.extraTime')].map(x=>x.value).filter(Boolean)]}
-else{let[h,mi]=g.time.split(':').map(Number);g.times=[];
-for(let i=0;i<+count.value;i++)g.times.push(String((h+i*+every.value)%24).padStart(2,'0')+':'+String(mi).padStart(2,'0'))}
-save();render()},50));
-}else{
-let m=document.getElementById('mode'),labels=m.parentElement.querySelectorAll('label');
-if(labels[0])labels[0].textContent=w[0];
-m.options[0].textContent=w[1];m.options[1].textContent=w[2];
-let at=document.getElementById('addTime');if(at)at.textContent=w[3];
-let bc=document.querySelectorAll('#byCount label');
-if(bc[0])bc[0].textContent=w[4];if(bc[1])bc[1].textContent=w[5];
-}}
-let oldR5=render;render=function(){oldR5();ensure()};
-ensure();
-})();
-</script>
-<script>
-(function(){
-function showTimes(){
-goals.forEach(g=>{
-if(!g.times||g.times.length<2)return;
-let el=[...document.querySelectorAll('div,p,small')]
-.find(e=>e.children.length==0&&e.textContent.includes(g.time)
-&&e.parentElement.textContent.includes(g.name));
-if(el&&!el.parentElement.querySelector('.allTimes')){
-let d=document.createElement('div');
-d.className='allTimes';
-d.textContent='🔔 '+g.times.join(' • ');
-d.style.cssText='color:#e33;font-weight:bold;margin:4px 0';
-el.after(d);
-}});
-}
-let oldR6=render;render=function(){oldR6();showTimes()};
-showTimes();
-})();
-</script>
-<script>
-(function(){
-function showTimes2(){
-goals.forEach(g=>{
-if(!g.times||g.times.length<2)return;
-let cards=[...document.querySelectorAll('div')]
-.filter(e=>e.textContent.includes(g.name)
-&&e.textContent.includes(g.time)
-&&e.textContent.includes('%'))
-.sort((a,b)=>a.textContent.length-b.textContent.length);
-let card=cards[0];
-if(card&&!card.querySelector('.allTimes')){
-let d=document.createElement('div');
-d.className='allTimes';
-d.textContent='🔔 '+g.times.join(' • ');
-d.style.cssText='color:#e33;font-weight:bold;margin:4px 0';
-card.appendChild(d);
-}});
-}
-let oldR7=render;render=function(){oldR7();showTimes2()};
-showTimes2();
-})();
-</script>
+render();
+                                                                         </script>
