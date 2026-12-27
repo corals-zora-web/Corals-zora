@@ -60,3 +60,20 @@ let sel=document.createElement('select');
 sel.value=lang;sel.onchange=()=>setLang(sel.value);document.querySelector('.lang').appendChild(sel);
 render();
  </script>
+<script>
+let form=document.createElement('div');
+form.style.display='none';
+['q','goal','freq','days','timeL','time','leadL','lead','durL','add'].forEach(id=>form.appendChild(document.getElementById(id)));
+form.insertBefore(document.querySelector('.row'),document.getElementById('add'));
+document.querySelector('img').after(document.getElementById('list'));
+document.body.appendChild(form);
+let plus=document.createElement('button');
+plus.textContent='＋';
+plus.style.cssText='position:fixed;right:16px;bottom:16px;width:62px;height:62px;border-radius:50%;font-size:32px;z-index:999;padding:0';
+plus.onclick=function(){form.style.display=form.style.display=='none'?'block':'none';if(form.style.display=='block')form.scrollIntoView()};
+document.body.appendChild(plus);
+let oldEdit=editGoal;
+editGoal=function(i){oldEdit(i);form.style.display='block'};
+let oldAdd=addGoal;
+addGoal=function(){oldAdd();if(!document.getElementById('goal').value)form.style.display='none'};
+</script>
