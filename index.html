@@ -292,3 +292,23 @@ let oldR5=render;render=function(){oldR5();ensure()};
 ensure();
 })();
 </script>
+<script>
+(function(){
+function showTimes(){
+goals.forEach(g=>{
+if(!g.times||g.times.length<2)return;
+let el=[...document.querySelectorAll('div,p,small')]
+.find(e=>e.children.length==0&&e.textContent.includes(g.time)
+&&e.parentElement.textContent.includes(g.name));
+if(el&&!el.parentElement.querySelector('.allTimes')){
+let d=document.createElement('div');
+d.className='allTimes';
+d.textContent='🔔 '+g.times.join(' • ');
+d.style.cssText='color:#e33;font-weight:bold;margin:4px 0';
+el.after(d);
+}});
+}
+let oldR6=render;render=function(){oldR6();showTimes()};
+showTimes();
+})();
+</script>
