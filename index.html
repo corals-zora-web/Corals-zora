@@ -8,7 +8,7 @@ input,select,button{width:90%;padding:14px;margin:8px;border-radius:12px;backgro
 button{background:#ff6f61;color:#fff;font-weight:bold}
 .lang button{width:22%;background:#ff6f61;font-size:13px;padding:10px 2px}
 .card{background:#ffe3de;border-radius:14px;padding:14px;margin:12px 0;text-align:left}
-.card button{width:48%;font-size:14px;padding:11px 2px}
+.card>b{display:block;font-size:18px;padding:4px}.card button{width:48%;font-size:14px;padding:11px 2px}
 .card .start{width:98%;background:#ff6f61;color:#fff}
 small{color:#ff6f61}.days{display:none;flex-wrap:wrap;justify-content:center;gap:6px}
 .days label{background:#ffe3de;padding:10px;border-radius:10px}.days input{width:auto}
@@ -135,7 +135,7 @@ function renderExtra(){
  document.querySelectorAll('#list .card').forEach(function(c,i){
   if(c.querySelector('.accBtn'))return;
   var b=document.createElement('button');b.className='accBtn';b.textContent='🏆 Accompli';
-  b.style.background='#e0a100';b.onclick=function(){accomplish(i)};c.appendChild(b);});
+  b.style.background='#e0a100';b.onclick=function(){accomplish(i)};c.children[1].appendChild(b);});
  var weeks={};
  goals.concat(accList()).forEach(function(g){Object.keys(g.done||{}).forEach(function(k){
   var w=key(monday(new Date(k)));weeks[w]=weeks[w]||[];});});
