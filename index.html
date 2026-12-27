@@ -19,7 +19,7 @@ small{color:#ff6f61}.days{display:none;flex-wrap:wrap;justify-content:center;gap
 </style>
 <div class="lang"><button onclick="setLang('fr')">Français</button><button onclick="setLang('ar')">العربية</button><button onclick="setLang('en')">English</button><button onclick="setLang('de')">Deutsch</button></div>
 <img src="1000231850.jpg" alt="Corals Zora" style="width:110px;max-width:85%;border-radius:50%;aspect-ratio:1;object-fit:cover">
-<p id="q"></p><input id="goal">
+<h2>Mes objectifs</h2><button onclick="document.getElementById('form').style.display='block'" style="width:auto">+ Ajouter</button><div id="form" style="display:none"><p id="q"></p><input id="goal">
 <select id="freq" onchange="td()"><option value="daily"></option><option value="days"></option><option value="weekly"></option><option value="monthly"></option></select>
 <div class="days" id="days"></div><p id="timeL"></p><input type="time" id="time" value="19:00">
 <p id="leadL"></p><select id="lead"><option value="0">0 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">1 h</option><option value="120">2 h</option><option value="1440">24 h</option></select>
