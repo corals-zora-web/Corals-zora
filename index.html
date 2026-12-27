@@ -5,6 +5,7 @@
 <div class="lang"><select id="langSel" onchange="setLang(this.value)">
 <option value="fr">Français</option><option value="en">English</option><option value="de">Deutsch</option><option value="ar">العربية</option><option value="es">Español</option><option value="it">Italiano</option><option value="tr">Türkçe</option><option value="ku">Kurmancî</option></select></div>
 <img src="https://i.postimg.cc/DZhVBqfP/IMG-20261225-WA2947.jpg" style="width:270px;max-width:85%">
+<div id="auth"><p id="userInfo"></p><input id="email" type="email" placeholder="Email"><input id="pass" type="password" placeholder="Password"><br><button onclick="login()">Login</button> <button onclick="register()">Create account</button> <button id="logoutBtn" onclick="logout()" style="display:none">Logout</button><p id="authMsg"></p></div>
 <div id="list"></div>
 <div id="form">
 <p id="q"></p><input id="goal">
@@ -20,7 +21,9 @@
 <button id="add" onclick="addGoal()"></button>
 </div>
 <button id="plus" onclick="toggleForm()">＋</button>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
+  const firebaseConfig={apiKey:"AIzaSyCwBH0rq5icRiBkTcRgmIyiET_d-vZQ5RI",authDomain:"corals-zora.firebaseapp.com",projectId:"corals-zora",storageBucket:"corals-zora.firebasestorage.app",messagingSenderId:"858915918852",appId:"1:858915918852:web:98d946c3f33bc310985151"};firebase.initializeApp(firebaseConfig);const auth=firebase.auth(),db=firebase.firestore();let currentUser=null;function login(){auth.signInWithEmailAndPassword($('email').value,$('pass').value).catch(e=>$('authMsg').textContent=e.message)}function register(){auth.createUserWithEmailAndPassword($('email').value,$('pass').value).catch(e=>$('authMsg').textContent=e.message)}function logout(){auth.signOut()}auth.onAuthStateChanged(async u=>{currentUser=u;$('logoutBtn').style.display=u?'inline':'none';$('userInfo').textContent=u?u.email:'';if(u){let d=await db.collection('users').doc(u.uid).collection('private').doc('goals').get();if(d.exists){goals=d.data().goals||[];localStorage.goals=JSON.stringify(goals);render()}else{save()}}});
 const T={
 fr:["Quel est ton objectif ?","Exemple : apprendre l'anglais","Ajouter l'objectif","Enregistrer","Modifier","Chaque jour","Je choisis les jours","Chaque semaine","Chaque mois","Rappel à","À quelle heure ?","Me rappeler avant ?","Durée de la séance ?","Commencer la séance","Séance terminée ! Bravo","Supprimer","Écris ton objectif","Choisis un jour","Au moins 1 minute","Cette semaine","ltr",["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],"Mode de rappel","Choisir les horaires","Par nombre de fois","＋ Ajouter un horaire","Combien de fois par jour ?","Toutes les combien d'heures ?","↺ Recommencer"],
 ar:["ما هو هدفك؟","مثال: تعلم الإنجليزية","إضافة الهدف","حفظ التغييرات","تعديل","كل يوم","أختار الأيام بنفسي","كل أسبوع","كل شهر","التذكير في","في أي وقت؟","ذكّرني قبل كم؟","كم تستغرق الجلسة؟","بدء الجلسة","انتهت الجلسة! أحسنت","حذف","اكتب هدفك أولا","اختر يوما واحدا","دقيقة واحدة على الأقل","هذا الأسبوع","rtl",["الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت","الأحد"],"طريقة التذكير","نختار الأوقات بنفسي","بعدد المرات","＋ زيد وقت آخر","شحال من مرة في النهار؟","كل شحال من ساعة؟","↺ عاود من الأول"],
@@ -35,6 +38,7 @@ let goals=[];try{goals=JSON.parse(localStorage.goals||'[]')}catch(e){}
 let edit=-1,timers={},left={},openCards=new Set();
 const $=i=>document.getElementById(i);
 function save(){localStorage.goals=JSON.stringify(goals)}
+const oldSave=save;save=function(){oldSave();if(currentUser)db.collection('users').doc(currentUser.uid).collection('private').doc('goals').set({goals:goals})};
 function setLang(l){lang=l;localStorage.lang=l;render()}
 function td(){$('days').style.display=$('freq').value=='days'?'flex':'none'}
 function tdMode(){$('byTimes').style.display=$('mode').value=='times'?'block':'none';$('byCount').style.display=$('mode').value=='count'?'block':'none'}
