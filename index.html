@@ -216,3 +216,28 @@ traduire();
 let oldR3=render;render=function(){oldR3();traduire()};
 })();
 </script>
+<script>
+(function(){
+let W={
+fr:['Mode de rappel','Choisir les horaires','Par nombre de fois','＋ Ajouter un horaire','Combien de fois par jour ?',"Toutes les combien d'heures ?",'↺ Recommencer'],
+ar:['طريقة التذكير','نختار الأوقات بنفسي','بعدد المرات','＋ زيد وقت آخر','شحال من مرة في النهار؟','كل شحال من ساعة؟','↺ عاود من الأول'],
+en:['Reminder mode','Choose the times','By number of times','＋ Add a time','How many times a day?','Every how many hours?','↺ Restart'],
+de:['Erinnerungsart','Zeiten wählen','Nach Anzahl','＋ Zeit hinzufügen','Wie oft pro Tag?','Alle wie viele Stunden?','↺ Neustart'],
+es:['Modo de recordatorio','Elegir los horarios','Por número de veces','＋ Añadir un horario','¿Cuántas veces al día?','¿Cada cuántas horas?','↺ Reiniciar'],
+it:['Modalità promemoria','Scegli gli orari','Per numero di volte','＋ Aggiungi un orario','Quante volte al giorno?','Ogni quante ore?','↺ Ricomincia'],
+tr:['Hatırlatma şekli','Saatleri seç','Sayıya göre','＋ Saat ekle','Günde kaç kez?','Kaç saatte bir?','↺ Yeniden başlat'],
+ku:['Şêweya bîranînê','Demjimêran hilbijêre','Li gorî hejmarê','＋ Demjimêrekê zêde bike','Rojê çend caran?','Her çend saetan?','↺ Ji nû ve dest pê bike']};
+function appliquer(){
+let w=W[lang]||W.fr,m=document.getElementById('mode');
+if(m){let labels=m.parentElement.querySelectorAll('label');
+if(labels[0])labels[0].textContent=w[0];
+m.options[0].textContent=w[1];m.options[1].textContent=w[2];
+let at=document.getElementById('addTime');if(at)at.textContent=w[3];
+let bc=document.querySelectorAll('#byCount label');
+if(bc[0])bc[0].textContent=w[4];if(bc[1])bc[1].textContent=w[5];}
+document.querySelectorAll('.resetBtn').forEach(b=>b.textContent=w[6]);
+}
+let oldR4=render;render=function(){oldR4();appliquer()};
+appliquer();
+})();
+</script>
