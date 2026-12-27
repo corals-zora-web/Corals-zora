@@ -241,3 +241,54 @@ let oldR4=render;render=function(){oldR4();appliquer()};
 appliquer();
 })();
 </script>
+<script>
+(function(){
+let W={fr:['Mode de rappel','Choisir les horaires','Par nombre de fois','＋ Ajouter un horaire','Combien de fois par jour ?',"Toutes les combien d'heures ?"],
+ar:['طريقة التذكير','نختار الأوقات بنفسي','بعدد المرات','＋ زيد وقت آخر','شحال من مرة في النهار؟','كل شحال من ساعة؟'],
+en:['Reminder mode','Choose the times','By number of times','＋ Add a time','How many times a day?','Every how many hours?'],
+de:['Erinnerungsart','Zeiten wählen','Nach Anzahl','＋ Zeit hinzufügen','Wie oft pro Tag?','Alle wie viele Stunden?'],
+es:['Modo de recordatorio','Elegir los horarios','Por número de veces','＋ Añadir un horario','¿Cuántas veces al día?','¿Cada cuántas horas?'],
+it:['Modalità promemoria','Scegli gli orari','Per numero di volte','＋ Aggiungi un orario','Quante volte al giorno?','Ogni quante ore?'],
+tr:['Hatırlatma şekli','Saatleri seç','Sayıya göre','＋ Saat ekle','Günde kaç kez?','Kaç saatte bir?'],
+ku:['Şêweya bîranînê','Demjimêran hilbijêre','Li gorî hejmarê','＋ Demjimêrekê zêde bike','Rojê çend caran?','Her çend saetan?']};
+function ensure(){
+let w=W[lang]||W.fr;
+if(!document.getElementById('mode')){
+let btn=[...document.querySelectorAll('button')].find(b=>b.id=='add'||b.textContent.includes("Ajouter l'objectif")||b.textContent.includes('Add goal'));
+if(!btn)return;
+let d=document.createElement('div');
+d.innerHTML=`<label>${w[0]}</label>
+<select id="mode"><option value="times">${w[1]}</option>
+<option value="count">${w[2]}</option></select>
+<div id="byTimes"><div id="extraTimes"></div>
+<button type="button" id="addTime">${w[3]}</button></div>
+<div id="byCount" style="display:none">
+<label>${w[4]}</label>
+<input id="count" type="number" value="3" min="2" max="12">
+<label>${w[5]}</label>
+<input id="every" type="number" value="2" min="1" max="12"></div>`;
+btn.before(d);
+document.getElementById('mode').onchange=e=>{
+byTimes.style.display=e.target.value=='times'?'block':'none';
+byCount.style.display=e.target.value=='count'?'block':'none'};
+addTime.onclick=()=>{let i=document.createElement('input');
+i.type='time';i.className='extraTime';extraTimes.appendChild(i)};
+btn.addEventListener('click',()=>setTimeout(()=>{
+let g=goals[goals.length-1],m=document.getElementById('mode');
+if(!g||!m)return;
+if(m.value=='times'){g.times=[g.time,...[...document.querySelectorAll('.extraTime')].map(x=>x.value).filter(Boolean)]}
+else{let[h,mi]=g.time.split(':').map(Number);g.times=[];
+for(let i=0;i<+count.value;i++)g.times.push(String((h+i*+every.value)%24).padStart(2,'0')+':'+String(mi).padStart(2,'0'))}
+save();render()},50));
+}else{
+let m=document.getElementById('mode'),labels=m.parentElement.querySelectorAll('label');
+if(labels[0])labels[0].textContent=w[0];
+m.options[0].textContent=w[1];m.options[1].textContent=w[2];
+let at=document.getElementById('addTime');if(at)at.textContent=w[3];
+let bc=document.querySelectorAll('#byCount label');
+if(bc[0])bc[0].textContent=w[4];if(bc[1])bc[1].textContent=w[5];
+}}
+let oldR5=render;render=function(){oldR5();ensure()};
+ensure();
+})();
+</script>
