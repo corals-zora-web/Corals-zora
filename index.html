@@ -159,3 +159,25 @@ for(let i=0;i<+count.value;i++)g.times.push(String((h+i*+every.value)%24).padSta
 save();render()},50));
 }
 </script>
+<script>
+(function(){let openIdx=-1;
+function addReset(){
+document.querySelectorAll('.card').forEach((c,i)=>{
+if(c.querySelector('.resetBtn'))return;
+let b=document.createElement('button');
+b.className='resetBtn';b.textContent='↺ عاود من الأول';
+b.style.width='98%';
+b.onclick=()=>{
+for(let k=1;k<10000;k++)clearInterval(k);
+let g=goals[i],total=(g.hours*60+g.minutes)*60;
+['remaining','left','seconds','timeLeft','remain'].forEach(f=>{if(f in g)g[f]=total});
+['end','endTime','started','startTime'].forEach(f=>delete g[f]);
+g.running=false;openIdx=i;save();render()};
+let bell=c.querySelector('.bell');
+bell?bell.before(b):c.appendChild(b);
+if(i===openIdx)c.classList.add('open');
+})}
+let oldR2=render;render=function(){oldR2();addReset()};
+addReset();
+})();
+</script>
