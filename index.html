@@ -93,4 +93,4 @@ return['BEGIN:VEVENT','UID:'+Date.now()+'-'+k+'@coralszora','DTSTART:'+f(d),'DTE
 let s='BEGIN:VCALENDAR\r\nVERSION:2.0\r\n'+ev+'\r\nEND:VCALENDAR';
 let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/calendar'}));a.download='rappel.ics';a.click()}
 render();
-                                                                         </script>
+</script>
