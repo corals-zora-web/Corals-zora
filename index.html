@@ -23,7 +23,7 @@ small{color:#ff6f61}.days{display:none;flex-wrap:wrap;justify-content:center;gap
 <select id="freq" onchange="td()"><option value="daily"></option><option value="days"></option><option value="weekly"></option><option value="monthly"></option></select>
 <div class="days" id="days"></div><p id="timeL"></p><input type="time" id="time" value="19:00">
 <p id="leadL"></p><select id="lead"><option value="0">0 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">1 h</option><option value="120">2 h</option><option value="1440">24 h</option></select>
-<p id="durL"></p><div class="row"><label>H<input type="number" id="hours" min="0" value="0"></label><label>Min<input type="number" id="minutes" min="0" max="59" value="10"></label></div>
+<p id="durL"></p><div class="row"><label>H<input type="number" id="hours" min="0" value=f"0"></label><label>Min<input type="number" id="minutes" min="0" max="59" value="10"></label></div>
 <button id="add" onclick="addGoal()"></button></div><div id="list">
 <script>
 const T={
@@ -56,7 +56,7 @@ for(let k=0;k<7;k++){let d=new Date(mon);d.setDate(mon.getDate()+k);let kk=key(d
 cells+='<label>'+t[23][k]+'<input type="checkbox" '+(g.done&&g.done[kk]?'checked':'')+' onchange="toggle('+i+',\''+kk+'\',this.checked)"></label>'}
 let count=Object.keys(g.done||{}).filter(kk=>{let d=new Date(kk);return d>=mon&&d<new Date(mon.getTime()+7*864e5)}).length;
 let target=g.freq=='daily'?7:g.freq=='days'?g.days.length:1;
-return '<div class="card"><b onclick="let d=this.nextElementSibling;d.style.display=d.style.display==\'none\'?\'block\':\'none\'" style="cursor:pointer">▸ '+g.name+'</b><div style="display:none"><small>'+ft(g)+' • '+g.time+' • '+dur(g)+'</small><br><small>'+t[9]+' '+rem(g)+'</small><div class="week">'+cells+'</div><p class="result">'+t[20]+': '+count+'/'+target+'</p><div class="timer" id="timer'+i+'"></div><button class="start" onclick="start('+i+')">'+t[13]+'</button><button onclick="resetT('+i+')">↺ Recommencer</button><button onclick="editGoal('+i+')">'+t[4]+'</button><button onclick="del('+i+')">'+t[16]+'</button></div>'}).join('')}
+return '<div class="card"><b onclick="let d=this.nextElementSibling;d.style.display=d.style.display==\'none\'?\'block\':\'none\'" style="cursor:pointer">▸ '+g.name+'</b><div style="display:none"><small>'+ft(g)+' • '+g.time+' • '+dur(g)+'</small><br><small>'+t[9]+' '+rem(g)+'</small><div class="week">'+cells+'</div><p class="result">'+t[20]+': '+count+'/'+target+'</p><div class="timer" id="timer'+i+'"></div><button class="start" onclick="start('+i+')">'+t[13]+'</button><button onclick="resetT('+i+')">↺ Recommencer</button><button onclick="editGoal('+i+')">'+t[4]+'</button><button onclick="del('+i+')">'+t[16]+'</button></div></div>}).join('')}
 </script>
 <script>
 function addGoal(){let t=T[lang],name=$('goal').value.trim();
