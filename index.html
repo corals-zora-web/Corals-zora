@@ -161,3 +161,7 @@ render=function(){_render();renderExtra()};
 render();
 </script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>
+<script>
+function cheer(){let s='🎉⭐👏💪❤️';for(let i=0;i<40;i++){let d=document.createElement('div');d.textContent=s[i%5];d.style.cssText='position:fixed;top:-40px;font-size:32px;z-index:9999;left:'+Math.random()*100+'vw;transition:2.5s';document.body.appendChild(d);setTimeout(()=>{d.style.top='110vh';d.style.transform='rotate(360deg)'},50);setTimeout(()=>d.remove(),2700)}try{let a=new(window.AudioContext||webkitAudioContext)();[523,659,784].forEach((f,i)=>{let o=a.createOscillator(),g=a.createGain();o.frequency.value=f;o.connect(g);g.connect(a.destination);g.gain.value=.15;o.start(a.currentTime+i*.15);o.stop(a.currentTime+i*.15+.2)})}catch(e){}}
+document.addEventListener('change',e=>{if(e.target.type=='checkbox'&&e.target.checked)cheer()});
+</script>
